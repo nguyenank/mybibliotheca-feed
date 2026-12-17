@@ -1,10 +1,16 @@
 import Fetch from "@11ty/eleventy-fetch";
-import secrets from "./secrets.json" with { type: "json" };
+import "dotenv/config";
+import userPrefixes from "./userPrefixes.json" with { type: "json" };
 
 export default async function () {
     let data = [];
 
-    for (const userData of secrets) {
+    for (const userPrefix of userPrefixes) {
+        const userData = {
+            name: process.env[userPrefix + "NAME"],
+            username: process.env[userPrefix + "USERNAME"],
+            authToken: process.env[userPrefix + "AUTH_TOKEN"]
+        };
         let logData = await importUserData(userData);
         data = [...data, ...logData];
     }
