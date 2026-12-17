@@ -1,13 +1,32 @@
 ---
 layout: base.njk
-title: Hello World
+title: MyBibliotheca Log Tracker
 ---
 
-test
-{% for session in readingSessions %}
-    <div class="session">
-        {{ session.title }}
-        {{ session.date }}
-        {{ session.progress_percent }}%
-    </div>
-{% endfor %}
+<div id="sessions-container">
+    {% for session in readingSessions %}
+        <div class="session">
+            <div class="session-header">
+                <div class="session-name">{{session.name}}
+                    <span>(<a href="https://mybibliotheca.org/u/{{session.username}}">{{session.username}}</a>)<span>
+                </div>
+                <div class="session-date">{{ session.date }}</div>
+            </div>
+            <div class="session-body">
+                <div class="session-book"><span class="book-title">{{ session.title }}</span> by <span class="book-author">{{ session.author }}</span></div>
+                <div class="session-progress">
+                    <div class="session-progress-bar-labels">
+                        {% if session.old_progress_percent > 0%}
+                        <div style="width:{{session.old_progress_percent + 5}}%">{{session.old_progress_percent}}%</div>
+                        {%endif%}
+                        <div style="width:{{session.progress_percent - session.old_progress_percent}}%">{{session.progress_percent}}%</div>
+                    </div>
+                    <div class="session-progress-bar">
+                        <div class="old-progress-bg" style="width:{{session.old_progress_percent}}%"></div>
+                        <div class="progress-bg" style="width:{{session.progress_percent - session.old_progress_percent}}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>

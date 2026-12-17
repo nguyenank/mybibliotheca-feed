@@ -3,23 +3,108 @@ $muted: #738078;
 $cream: #f7f6f0;
 $green: #225c4d;
 $gold: #b89a5a;
+$pale-gold: #dbc28c;
 $surface: #fffefa;
 $surface-muted: #eef2eb;
 $border-subtle: #e4e8e1;
 $container-background: rgba(255, 255, 255, 0.95);
 
+h1 {
+    text-align: center;
+}
+
 body {
     background-color: $cream;
     color: $ink;
+    font-family: sans-serif;
 }
 
-.container {
+a {
+    color: $gold;
+}
+
+#sessions-container {
     width: 100%;
-    max-width: none;
-    margin: 0 auto;
-    border-radius: clamp(8px, 2vw, 16px);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-    background: var(--container-background);
-    padding: clamp(12px, 3vw, 40px);
-    color: var(--text-color);
+}
+
+.session {
+    padding: 14px;
+    border-radius: 10px;
+    border-color: $border-subtle;
+    background: $surface;
+    box-shadow: 0 1px 2px rgba(32, 48, 43, 0.035);
+    margin: 1rem;
+
+    .session-header {
+        display: grid;
+        grid-template-columns: auto auto;
+        font-weight: bold;
+        font-size: 1.1rem;
+
+        .session-name {
+            span {
+                font-size: 0.9rem;
+            }
+        }
+
+        .session-date {
+            font-size: 0.9rem;
+            color: $muted;
+            text-align: right;
+        }
+        margin-bottom: 1rem;
+    }
+
+    .session-body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .session-book {
+        color: $muted;
+        .book-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: serif;
+            color: $green;
+        }
+
+        .book-author {
+            font-size: 1.1rem;
+            color: $ink;
+        }
+        margin-bottom: 1rem;
+    }
+
+    .session-progress {
+        width: 100%;
+        div {
+            width: 90%;
+            height: 1rem;
+            display: flex;
+        }
+    }
+
+    .session-progress-bar-labels {
+        font-size: 0.8rem;
+        div {
+            display: block;
+            text-align: right;
+        }
+    }
+
+    .session-progress-bar {
+        background-color: $surface-muted;
+
+        div {
+            height: 100%;
+        }
+
+        .old-progress-bg {
+            background-color: $pale-gold;
+        }
+        .progress-bg {
+            background-color: $gold;
+        }
+    }
 }

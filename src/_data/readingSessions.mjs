@@ -1,18 +1,83 @@
 import Fetch from "@11ty/eleventy-fetch";
+import secrets from "./secrets.json" with { type: "json" };
 
 export default async function () {
-    let limit = 10;
-    let url = `https://mybibliotheca.org/api/v1/reading-sessions?limit=${limit}`;
+    let data = [];
 
-    let json = await Fetch(url, {
+    for (const userData of secrets) {
+        let logData = await importUserData(userData);
+        data = [...data, ...logData];
+    }
+
+    return data;
+}
+
+async function importUserData(userData) {
+    const fetchLimit = 100;
+    const settings = {
         duration: "1d",
         type: "json",
         fetchOptions: {
             headers: {
-                Authorization: ""
+                Authorization: `Bearer ${userData.authToken}`
             }
         }
-    });
+    };
 
-    return json.data;
+    const sessionsUrl = `https://mybibliotheca.org/api/v1/reading-sessions?limit=${fetchLimit}`;
+    const sessionsData = await Fetch(sessionsUrl, settings);
+    const sortedData = sortByDate(sessionsData.data);
+    const progressTaggedData = tagProgress(sortedData);
+
+    const bookIds = new Set(progressTaggedData.map((x) => x.book_id));
+    const authorsMap = await fetchAuthorData(bookIds, settings);
+
+    return progressTaggedData.map((x) => ({
+        ...x,
+        author: authorsMap[x.book_id],
+        name: userData.name,
+        username: userData.username
+    }));
+}
+
+function sortByDate(sessionsData) {
+    const recentEntries = 10;
+    let parsedDateData = sessionsData.map((x) => ({
+        ...x,
+        parsedDate: new Date(x.date).valueOf()
+    }));
+    return parsedDateData
+        .toSorted((x, y) => y.parsedDate - x.parsedDate)
+        .slice(0, recentEntries);
+}
+
+function tagProgress(data) {
+    let progressMap = {};
+    const oldToNewSortedData = data.toSorted((x, y) => {
+        const a = x.parsedDate - y.parsedDate;
+        return a != 0 ? a : x.progress_percent - y.progress_percent;
+    });
+    let newData = [];
+    for (const session of oldToNewSortedData) {
+        const oldValue =
+            session.book_id in progressMap ? progressMap[session.book_id] : 0;
+        progressMap[session.book_id] = session.progress_percent;
+        newData = [{ ...session, old_progress_percent: oldValue }, ...newData];
+    }
+    return newData;
+}
+
+async function fetchAuthorData(bookIds, settings) {
+    let authorMap = {};
+    for (const id of bookIds) {
+        const authorData = await fetchAuthor(id, settings);
+        authorMap = { ...authorMap, ...authorData };
+    }
+    return authorMap;
+}
+
+async function fetchAuthor(bookId, settings) {
+    const bookUrl = `https://mybibliotheca.org/api/v1/books/${bookId}`;
+    const bookData = await Fetch(bookUrl, settings);
+    return { [bookId]: bookData.data.author };
 }
