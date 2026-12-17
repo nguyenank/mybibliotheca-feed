@@ -47,14 +47,16 @@ async function importUserData(userData) {
 }
 
 function sortByDate(sessionsData) {
-    const recentEntries = 10;
     let parsedDateData = sessionsData.map((x) => ({
         ...x,
         parsedDate: new Date(x.date).valueOf()
     }));
+    const currentTime = Date.now();
+    const dayMilliseconds = 1000 * 60 * 60 * 24;
+    const cutOffTime = currentTime.valueOf() - 60 * dayMilliseconds;
     return parsedDateData
-        .toSorted((x, y) => y.parsedDate - x.parsedDate)
-        .slice(0, recentEntries);
+        .filter((x) => x.parsedDate > cutOffTime)
+        .toSorted((x, y) => y.parsedDate - x.parsedDate);
 }
 
 function tagProgress(data) {
