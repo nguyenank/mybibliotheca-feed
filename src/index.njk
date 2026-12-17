@@ -1,0 +1,13 @@
+---
+layout: base.njk
+title: Hello World
+---
+
+test
+{% for session in readingSessions %}
+    <div class="session">
+        {{ session.title }}
+        {{ session.date }}
+        {{ session.progress_percent }}%
+    </div>
+{% endfor %}

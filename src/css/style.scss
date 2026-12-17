@@ -1,0 +1,25 @@
+$ink: #26332e;
+$muted: #738078;
+$cream: #f7f6f0;
+$green: #225c4d;
+$gold: #b89a5a;
+$surface: #fffefa;
+$surface-muted: #eef2eb;
+$border-subtle: #e4e8e1;
+$container-background: rgba(255, 255, 255, 0.95);
+
+body {
+    background-color: $cream;
+    color: $ink;
+}
+
+.container {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    border-radius: clamp(8px, 2vw, 16px);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    background: var(--container-background);
+    padding: clamp(12px, 3vw, 40px);
+    color: var(--text-color);
+}
