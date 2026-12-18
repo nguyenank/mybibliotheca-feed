@@ -5,21 +5,24 @@ import userPrefixes from "./userPrefixes.json" with { type: "json" };
 export default async function () {
     let data = [];
 
+    // vary limit so we don't reuse the cached results
+    let limitOffset = 0;
     for (const userPrefix of userPrefixes) {
         const userData = {
             name: process.env[userPrefix + "NAME"],
             username: process.env[userPrefix + "USERNAME"],
-            authToken: process.env[userPrefix + "AUTH_TOKEN"]
+            authToken: process.env[userPrefix + "AUTH_TOKEN"],
+            limit: 100 - limitOffset
         };
-        let logData = await importUserData(userData);
+        limitOffset += 1;
+        const logData = await importUserData(userData);
         data = [...data, ...logData];
     }
 
-    return data;
+    return data.toSorted((x, y) => y.parsedDate - x.parsedDate);
 }
 
 async function importUserData(userData) {
-    const fetchLimit = 100;
     const settings = {
         duration: "1d",
         type: "json",
@@ -30,7 +33,7 @@ async function importUserData(userData) {
         }
     };
 
-    const sessionsUrl = `https://mybibliotheca.org/api/v1/reading-sessions?limit=${fetchLimit}`;
+    const sessionsUrl = `https://mybibliotheca.org/api/v1/reading-sessions?limit=${userData.limit}`;
     const sessionsData = await Fetch(sessionsUrl, settings);
     const sortedData = sortByDate(sessionsData.data);
     const progressTaggedData = tagProgress(sortedData);
